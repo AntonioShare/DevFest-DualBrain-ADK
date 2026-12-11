@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双脑智能体 · ADK 2.0 + MCP 端云协同控制台</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --subtle: #f1f3f4;
+      --ink: #202124;
+      --muted: #5f6368;
+      --border: #202124;
+      --line: #dadce0;
+      --blue: #4285f4;
+      --red: #ea4335;
+      --yellow: #fbbc04;
+      --green: #34a853;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#d2d5d9 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    .ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 6px;
+    }
+    .header-card, .panel {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 0 var(--border);
+      overflow: hidden;
+    }
+    .header-body {
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--subtle);
+      font-weight: 700;
+    }
+    .offline-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      user-select: none;
+    }
+    .presets {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .preset-btn {
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .preset-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 0 var(--border);
+    }
+    .preset-tag {
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .preset-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .composer {
+      margin-top: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 74px;
+      resize: vertical;
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: var(--blue);
+    }
+    .composer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .send-btn {
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--blue);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    .grid-main {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+    .panel-head {
+      padding: 10px 16px;
+      background: var(--subtle);
+      border-bottom: 2px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-body {
+      padding: 16px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric-box {
+      padding: 10px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .metric-val {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .wire-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px dashed var(--border);
+      background: #fffdf5;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    .log-list {
+      font-size: 12px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .answer-area {
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      min-height: 180px;
+    }
+    .trace-footer {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .tool-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tool-chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="header-card">
+      <div class="ribbon">
+        <div style="background:var(--blue)"></div>
+        <div style="background:var(--red)"></div>
+        <div style="background:var(--yellow)"></div>
+        <div style="background:var(--green)"></div>
+      </div>
+      <div class="header-body">
+        <div class="brand">
+          <svg width="38" height="24" viewBox="0 0 72 44" fill="none" aria-label="GDG">
+            <rect x="6" y="18" width="22" height="8" rx="4" transform="rotate(-35 6 18)" fill="#EA4335"/>
+            <rect x="10" y="18" width="22" height="8" rx="4" transform="rotate(35 10 18)" fill="#4285F4"/>
+            <rect x="46" y="6" width="22" height="8" rx="4" transform="rotate(35 46 6)" fill="#34A853"/>
+            <rect x="42" y="31" width="22" height="8" rx="4" transform="rotate(-35 42 31)" fill="#FBBC04"/>
+          </svg>
+          <div>
+            <div class="title">双脑智能体 · 基于 ADK 构建端云协同 AI Agent</div>
+            <div id="statusSubtitle" class="subtitle mono">正在连接本地端侧路由器与 MCP 服务...</div>
+          </div>
+        </div>
+        <div class="status-row">
+          <span id="mcpPill" class="pill mono">MCP: checking...</span>
+          <label class="offline-toggle">
+            <input id="chkOffline" type="checkbox" />
+            <span id="lblOffline">在线模式 (Online)</span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3 DevFest Live Demo Scenarios -->
+    <section class="presets">
+      <button class="preset-btn" type="button" data-prompt="请把这段会议记录脱敏（隐藏客户张三手机号 138-0013-8899），帮我提炼 3 条待办事项。">
+        <div class="preset-tag mono">
+          <span style="color:var(--green)">▶ Case A · 纯端侧快路径</span>
+          <span>Gemma 4</span>
+        </div>
+        <div class="preset-desc">含手机号 + 纯文本总结 → 100% 留端侧处理，0 次云端网络请求</div>
+      </button>
+
+      <button class="preset-btn" type="button" data-prompt="查一下 Acme 上季度订单异常原因，按 Gold SLA 给出回访方案，并起草明早 10 点复盘日程。">
+        <div class="preset-tag mono">
+          <span style="color:var(--blue)">▶ Case B · 云端 ADK + MCP</span>
+          <span>ADK 2.0</span>
+        </div>
+        <div class="preset-desc">实时查企业订单库 + 核对 SLA + 创建待确认日历草稿</div>
+      </button>
+
+      <button class="preset-btn" type="button" data-prompt="客户李总（手机 139-8877-6655，邮箱 li@acme.com）来电追问 Acme Q3 订单延迟，请按 SLA 给回访方案并安排明早 10:00 复盘日程。">
+        <div class="preset-tag mono">
+          <span style="color:var(--red)">▶ Case C · 端侧先脱敏 → 云端深执行</span>
+          <span>端云接力</span>
+        </div>
+        <div class="preset-desc">端侧先自动抹去手机号与邮箱，再将安全文本交由云端 ADK 调 MCP</div>
+      </button>
+    </section>
+
+    <!-- Prompt Input -->
+    <section class="panel composer">
+      <textarea id="promptInput" placeholder="输入任意业务问题，或点击上方 Case A / B / C 直接运行...">请把这段会议记录脱敏（隐藏客户张三手机号 138-0013-8899），帮我提炼 3 条待办事项。</textarea>
+      <div class="composer-bar">
+        <div id="toolsInfo" class="subtitle mono">MCP 白名单工具加载中...</div>
+        <button id="btnSend" class="send-btn" type="button">发送并观察路由 →</button>
+      </div>
+    </section>
+
+    <!-- Telemetry + Output -->
+    <section class="grid-main">
+      <div class="panel">
+        <div class="panel-head mono">
+          <span>ROUTING &amp; TELEMETRY</span>
+          <span id="routeBadge">READY</span>
+        </div>
+        <div class="panel-body">
+          <div class="metrics mono">
+            <div class="metric-box">
+              <div class="metric-label">ROUTE TARGET</div>
+              <div id="mRoute" class="metric-val">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">CLOUD REQUESTS</div>
+              <div id="mCloudReq" class="metric-val">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">END-TO-END LATENCY</div>
+              <div id="mLatency" class="metric-val">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">ENGINE / MODEL</div>
+              <div id="mModel" class="metric-val">—</div>
+            </div>
+          </div>
+
+          <div class="wire-box mono">
+            <div style="font-weight:800; margin-bottom:4px;">发往云端的真实网络 Payload (Wire Inspector)：</div>
+            <div id="wirePrompt" style="color:var(--muted);">等待请求...</div>
+          </div>
+
+          <div style="font-size:12px; font-weight:800; margin-bottom:6px;" class="mono">EXECUTION WATERFALL</div>
+          <div id="traceLogs" class="log-list mono">
+            <div style="color:var(--muted);">$ 等待触发端云路由...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head mono">
+          <span>AGENT RESPONSE</span>
+          <span id="piiBadge">PII: 0</span>
+        </div>
+        <div class="panel-body">
+          <div id="answerBox" class="answer-area">点击上方 Case A / Case B / Case C，实时验证「端侧 Gemma 4 快脑 + 云端 Google Cloud ADK 2.0 深脑 + Remote MCP」的完整调用链。</div>
+          <div id="toolChips" class="tool-chips mono"></div>
+          <div id="traceBox" class="trace-footer mono" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const promptInput = document.getElementById("promptInput");
+    const btnSend = document.getElementById("btnSend");
+    const chkOffline = document.getElementById("chkOffline");
+    const lblOffline = document.getElementById("lblOffline");
+    const mcpPill = document.getElementById("mcpPill");
+    const statusSubtitle = document.getElementById("statusSubtitle");
+    const toolsInfo = document.getElementById("toolsInfo");
+
+    const routeBadge = document.getElementById("routeBadge");
+    const mRoute = document.getElementById("mRoute");
+    const mCloudReq = document.getElementById("mCloudReq");
+    const mLatency = document.getElementById("mLatency");
+    const mModel = document.getElementById("mModel");
+    const wirePrompt = document.getElementById("wirePrompt");
+    const traceLogs = document.getElementById("traceLogs");
+    const piiBadge = document.getElementById("piiBadge");
+    const answerBox = document.getElementById("answerBox");
+    const toolChips = document.getElementById("toolChips");
+    const traceBox = document.getElementById("traceBox");
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const isCloudRun = data.mcp_url && data.mcp_url.includes(".run.app");
+        mcpPill.textContent = data.mcp_healthy
+          ? (isCloudRun ? "MCP: ONLINE (Cloud Run)" : "MCP: ONLINE (:8001)")
+          : "MCP: OFFLINE";
+        mcpPill.title = data.mcp_url || "";
+        mcpPill.style.borderColor = data.mcp_healthy ? "#34a853" : "#ea4335";
+        mcpPill.style.color = data.mcp_healthy ? "#188038" : "#c5221f";
+        const mcpHost = isCloudRun ? `  |  MCP: ${new URL(data.mcp_url).host}` : "";
+        statusSubtitle.textContent = `Edge: ${data.edge_model}  |  Cloud: ${data.cloud_model}${mcpHost}`;
+        if (data.exposed_mcp_tools && data.exposed_mcp_tools.length > 0) {
+          toolsInfo.textContent = `ADK tool_filter 已放行工具: [${data.exposed_mcp_tools.join(", ")}] (高危 purge_legacy_orders 已拦截)`;
+        }
+      } catch (_e) {
+        mcpPill.textContent = "GATEWAY DISCONNECTED";
+      }
+    }
+
+    chkOffline.addEventListener("change", () => {
+      lblOffline.textContent = chkOffline.checked ? "模拟断网 (Offline)" : "在线模式 (Online)";
+      lblOffline.style.color = chkOffline.checked ? "#ea4335" : "";
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        promptInput.value = btn.dataset.prompt;
+        sendPrompt();
+      });
+    });
+
+    async function sendPrompt() {
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+
+      btnSend.disabled = true;
+      btnSend.textContent = "执行中...";
+      routeBadge.textContent = "RUNNING";
+      answerBox.textContent = "正在执行端云路由与工具调用...";
+      toolChips.innerHTML = "";
+      traceBox.style.display = "none";
+
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            offline: chkOffline.checked,
+          }),
+        });
+        const data = await res.json();
+
+        mRoute.textContent = data.route;
+        mRoute.style.color =
+          data.route === "EDGE_LOCAL" ? "#188038" :
+          data.route === "CLOUD_ADK" ? "#1967d2" : "#d93025";
+        mCloudReq.textContent = `${data.cloud_requests} HTTPS`;
+        mLatency.textContent = `${data.latency_ms} ms`;
+        mModel.textContent = data.model_used;
+        routeBadge.textContent = data.route;
+        wirePrompt.textContent = data.wire_prompt;
+        piiBadge.textContent = `PII Redacted: ${data.pii_redacted_count}`;
+
+        traceLogs.innerHTML = data.trace_logs
+          .map((line) => `<div>▸ ${escapeHtml(line)}</div>`)
+          .join("");
+
+        answerBox.textContent = data.answer;
+
+        if (data.tool_calls && data.tool_calls.length > 0) {
+          toolChips.innerHTML = data.tool_calls
+            .map((tc) => `<span class="tool-chip">MCP: ${escapeHtml(tc.tool_name)}(${escapeHtml(JSON.stringify(tc.args))})</span>`)
+            .join("");
+        }
+
+        if (data.cloud_trace) {
+          traceBox.style.display = "block";
+          traceBox.textContent = `Cloud Trace: ${data.cloud_trace}  |  IAM Role: sa-customer-ops-agent`;
+        }
+        refreshStatus();
+      } catch (err) {
+        answerBox.textContent = `调用异常: ${err}`;
+      } finally {
+        btnSend.disabled = false;
+        btnSend.textContent = "发送并观察路由 →";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    btnSend.addEventListener("click", sendPrompt);
+    refreshStatus();
+  </script>
+</body>
+</html>

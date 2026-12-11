@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.local
+*-key.json
+client_secret*.json
+
+# Logs & OS
+*.log
+.DS_Store
